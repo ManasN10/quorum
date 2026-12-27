@@ -1,0 +1,5 @@
+#!/bin/sh
+# Installed by `make setup`. Fast checks only; `make verify` is the real gate.
+bad=$(gofmt -l .)
+if [ -n "$bad" ]; then echo "needs gofmt: $bad" >&2; exit 1; fi
+go vet ./...
