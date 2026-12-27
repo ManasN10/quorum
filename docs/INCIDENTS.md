@@ -1,3 +1,27 @@
 # Incidents
 
 Real failures found while building, and the test that now catches each one.
+
+## 1. The simulator could not see stale reads
+
+**What happened.** With leadership checks for reads removed on purpose, 12,000 seeds found no wrong answer. The simulator cut off leaders and crashed them, but a leader that lost its followers also stepped down within an election timeout, so a client almost never reached one that was out of date.
+
+**Fix.** The simulator now freezes processes, usually the leader, and lets them wake up still believing they lead. It also splits the clients, so some reach only the old leader. The same planted bug now fails by seed 363.
+
+**Caught by.** `make mutants` (`read-without-check`).
+
+## 2. The leader completeness check blamed innocent leaders
+
+**What happened.** Once processes could freeze, seeds failed with "node 1 leads term 1 without committed entry 1 of term 2". A frozen candidate had won an old term on delayed votes after a newer term was already committing. Raft allows that: the late leader can commit nothing.
+
+**Fix.** The checker remembers the term in which each entry was committed, and holds a leader only to entries from earlier terms. That is how the paper states the property.
+
+**Caught by.** `TestSeeds`; 10,000 seeds failed before and pass now.
+
+## 3. The durability check misread batched saves
+
+**What happened.** A server that handles several inputs per disk sync can confirm an entry in one term and drop it for a newer leader in the same batch. The check compared the older confirmation with the final disk and called it a lie.
+
+**Fix.** A confirmation is checked only while the disk has not moved on to a newer term. The order that others can observe is unchanged, so this is safe.
+
+**Caught by.** `make mutants`; the first sighting was seed 2617 of a planted-bug build.
