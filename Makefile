@@ -60,3 +60,7 @@ bench: ## Failover time and throughput at 3 and 5 nodes
 
 down: ## Remove this project's containers and their disks
 	docker compose -f deploy/compose.yaml --profile metrics down -v
+
+.PHONY: mutant-chaos
+mutant-chaos: ## Plant a stale-read bug in real servers and check that chaos finds it
+	scripts/mutant-chaos.sh

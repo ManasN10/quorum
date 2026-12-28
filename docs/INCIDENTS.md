@@ -33,3 +33,11 @@ Real failures found while building, and the test that now catches each one.
 **Fix.** Storage syncs whatever is waiting before it touches the snapshot.
 
 **Caught by.** `TestCrashBetweenAnyTwoWrites`, which stops before every change to the disk and allows only the states that the simulator's disk allows.
+
+## 5. An hour of chaos would have missed stale reads
+
+**What happened.** Before the long run, real servers were built with the leadership check for reads removed. Two minutes of chaos called the history fine. Clients stayed with the leader they knew, so nobody asked a server that had just lost its place.
+
+**Fix.** A quarter of all reads now go to a random server first, frozen and cut-off ones included. The same planted bug was then rejected in the first minute.
+
+**Caught by.** `make mutant-chaos`.

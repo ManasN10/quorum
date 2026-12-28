@@ -81,6 +81,12 @@ func (w Workload) client(ctx context.Context, id int, start time.Time) ([]Record
 			cmd.Expect, cmd.Absent = seen[key].Value, !seen[key].Found
 		}
 
+		if cmd.Op == kv.OpGet && rng.IntN(4) == 0 {
+			// Ask any server first. One that led a moment ago, and does not
+			// know that it lost, must not answer from its old data.
+			c.Ask(rng.IntN(len(w.Addrs)))
+		}
+
 		octx, cancel := context.WithTimeout(context.Background(), opTimeout)
 		call := time.Since(start)
 		res, err := c.Do(octx, cmd)

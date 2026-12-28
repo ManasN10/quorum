@@ -52,6 +52,9 @@ func (c *Client) Close() {
 	}
 }
 
+// Ask makes server i, counted from 0, the first to get the next request.
+func (c *Client) Ask(i int) { c.target = i }
+
 // Get reads a key.
 func (c *Client) Get(ctx context.Context, key string) (Result, error) {
 	return c.Do(ctx, Command{Op: OpGet, Key: key})
