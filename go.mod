@@ -1,3 +1,5 @@
 module github.com/ManasN10/quorum
 
 go 1.27.0
+
+require github.com/anishathalye/porcupine v1.3.1 // indirect

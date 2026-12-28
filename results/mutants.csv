@@ -1,0 +1,12 @@
+bug,seeds_tried,found,first_failing_seed,rule
+old-term-commit,5000,yes,4936,leader completeness
+vote-not-saved,1000,yes,1,persist before send
+vote-for-stale-log,1000,yes,859,leader completeness
+vote-twice,1000,yes,1,election safety
+commit-past-match,1000,yes,6,state machine safety
+no-log-check,1000,yes,5,log matching
+read-without-check,1000,yes,363,linearizability
+read-before-term-commit,1000,yes,63,linearizability
+no-sessions,1000,yes,1,exactly once
+sessions-not-in-snapshot,1000,yes,1,internal check
+send-before-sync,1000,yes,1,persist before send

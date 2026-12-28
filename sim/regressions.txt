@@ -1,0 +1,1 @@
+# Seeds that once failed, one per line. CI replays every one of them forever.

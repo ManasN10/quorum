@@ -4,7 +4,7 @@ export PATH := $(GOBIN):$(PATH)
 
 STATICCHECK_VERSION := v0.8.2
 
-.PHONY: setup tools hooks fmt lint test verify
+.PHONY: setup tools hooks fmt lint test verify sim mutant-commit mutants
 
 setup: tools hooks ## Tools, modules, hooks
 	go mod download
@@ -24,6 +24,19 @@ lint: tools
 	staticcheck ./...
 
 test:
-	go test -race ./...
+	SIM_SEEDS=2000 go test -race ./...
 
-verify: lint test ## Format, vet, lint, race-enabled tests
+verify: lint test ## Format, vet, lint, race-enabled tests, 2,000 seeds
+
+sim: ## SEEDS=n plays many seeds and can be resumed; SEED=n replays one with a trace
+ifdef SEED
+	@go run ./cmd/simrun -seed $(SEED)
+else
+	scripts/sim.sh $(or $(SEEDS),2000)
+endif
+
+mutant-commit: ## Build with the broken commit rule and find it
+	scripts/mutant-commit.sh
+
+mutants: ## Plant eleven bugs, one at a time, and check that each is found
+	scripts/mutants.sh
