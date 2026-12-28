@@ -25,4 +25,5 @@ Times are UTC. Estimate for all building: 1.5 to 2 hours, plus 4 to 8 hours of u
   - [x] Failover and throughput (`make bench`)
 - [ ] **M7 Publish**
   - [x] README, `make release-check` from a fresh clone
-  - [ ] Owner's review, then tag `v1.0.0` and make the repo public
+  - [x] Owner's review (December 28)
+  - [ ] Release `v1.0.0`, then switch the repo to public on GitHub
