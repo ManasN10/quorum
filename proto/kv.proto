@@ -1,0 +1,74 @@
+syntax = "proto3";
+package quorum.kv;
+option go_package = "github.com/ManasN10/quorum/proto/kvpb";
+
+// KV is what clients use. Only the leader answers; others say who leads.
+service KV {
+  rpc Get(GetReq) returns (GetResp);
+  rpc Put(PutReq) returns (PutResp);
+  rpc CompareAndSwap(CasReq) returns (CasResp);
+  rpc Status(StatusReq) returns (StatusResp);
+}
+
+// RequestId names a write. A retry must repeat it. Each client has one write
+// open at a time, and numbers them 1, 2, 3 and so on.
+message RequestId {
+  string client_id = 1;
+  uint64 seq = 2;
+}
+
+enum Code {
+  CODE_UNSPECIFIED = 0;
+  OK = 1;
+  NOT_LEADER = 2; // try leader, if set
+  RETRY = 3;      // it may or may not have happened: send the same request again
+  OUTDATED = 4;   // this client has already sent a later request
+}
+
+message GetReq { string key = 1; }
+message GetResp {
+  Code code = 1;
+  uint64 leader = 2;
+  bool found = 3;
+  string value = 4;
+}
+
+message PutReq {
+  RequestId id = 1;
+  string key = 2;
+  string value = 3;
+}
+message PutResp {
+  Code code = 1;
+  uint64 leader = 2;
+  bool had_value = 3; // the key existed before
+  string old_value = 4;
+}
+
+message CasReq {
+  RequestId id = 1;
+  string key = 2;
+  string expect = 3;
+  string value = 4;
+  bool expect_absent = 5; // the key must not exist; expect is ignored
+}
+message CasResp {
+  Code code = 1;
+  uint64 leader = 2;
+  bool swapped = 3;
+  bool had_value = 4;
+  string old_value = 5;
+}
+
+message StatusReq {}
+message StatusResp {
+  uint64 id = 1;
+  string state = 2;
+  uint64 term = 3;
+  uint64 leader = 4;
+  uint64 commit = 5;
+  uint64 applied = 6;
+  uint64 last_index = 7;
+  uint64 snapshot_index = 8;
+  uint64 snapshots_installed = 9; // from a leader, since this process started
+}

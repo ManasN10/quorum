@@ -1,0 +1,90 @@
+# Five servers. Every connection between two servers, and every connection from
+# a client, goes through its own Toxiproxy port, so each can be cut alone.
+#
+# link-I-J carries what server I sends to J, and J's answers to it.
+name: quorum
+
+x-server: &server
+  image: quorum:local
+  command: ["/quorumd"]
+  depends_on: [proxy]
+  stop_grace_period: 2s
+
+x-env: &env
+  QUORUM_NODES: ${QUORUM_NODES:-5}
+  QUORUM_ELECTION_MS: ${QUORUM_ELECTION_MS:-300-600}
+  QUORUM_SNAPSHOT_EVERY: ${QUORUM_SNAPSHOT_EVERY:-10000}
+  QUORUM_DATA: /data
+
+services:
+  proxy:
+    image: quorum:local
+    command: ["/toxiproxy", "-host", "0.0.0.0", "-port", "8474", "-config", "/toxiproxy.json"]
+    container_name: quorum-proxy
+    ports:
+      - "127.0.0.1:21700:8474"
+      - "127.0.0.1:21711-21715:21711-21715"
+
+  n1:
+    <<: *server
+    container_name: quorum-n1
+    environment:
+      <<: *env
+      QUORUM_ID: 1
+      QUORUM_PEERS: "1=n1:7000,2=proxy:22012,3=proxy:22013,4=proxy:22014,5=proxy:22015"
+    volumes: ["n1:/data"]
+    ports: ["127.0.0.1:21701:7000"]
+
+  n2:
+    <<: *server
+    container_name: quorum-n2
+    environment:
+      <<: *env
+      QUORUM_ID: 2
+      QUORUM_PEERS: "1=proxy:22021,2=n2:7000,3=proxy:22023,4=proxy:22024,5=proxy:22025"
+    volumes: ["n2:/data"]
+    ports: ["127.0.0.1:21702:7000"]
+
+  n3:
+    <<: *server
+    container_name: quorum-n3
+    environment:
+      <<: *env
+      QUORUM_ID: 3
+      QUORUM_PEERS: "1=proxy:22031,2=proxy:22032,3=n3:7000,4=proxy:22034,5=proxy:22035"
+    volumes: ["n3:/data"]
+    ports: ["127.0.0.1:21703:7000"]
+
+  n4:
+    <<: *server
+    container_name: quorum-n4
+    environment:
+      <<: *env
+      QUORUM_ID: 4
+      QUORUM_PEERS: "1=proxy:22041,2=proxy:22042,3=proxy:22043,4=n4:7000,5=proxy:22045"
+    volumes: ["n4:/data"]
+    ports: ["127.0.0.1:21704:7000"]
+
+  n5:
+    <<: *server
+    container_name: quorum-n5
+    environment:
+      <<: *env
+      QUORUM_ID: 5
+      QUORUM_PEERS: "1=proxy:22051,2=proxy:22052,3=proxy:22053,4=proxy:22054,5=n5:7000"
+    volumes: ["n5:/data"]
+    ports: ["127.0.0.1:21705:7000"]
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    container_name: quorum-prometheus
+    profiles: [metrics]
+    volumes: ["./prometheus.yaml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:21790:9090"]
+
+volumes:
+  n1:
+  n2:
+  n3:
+  n4:
+  n5:

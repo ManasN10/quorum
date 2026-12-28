@@ -40,3 +40,27 @@ mutant-commit: ## Build with the broken commit rule and find it
 
 mutants: ## Plant eleven bugs, one at a time, and check that each is found
 	scripts/mutants.sh
+
+.PHONY: generate image chaos bench down
+
+generate: ## Go code from the .proto files (the result is in git)
+	go install github.com/bufbuild/buf/cmd/buf@v1.76.0
+	go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+	buf generate
+
+image: ## Container image with the server and Toxiproxy
+	scripts/image.sh
+
+chaos: ## MIN=n minutes of faults on real containers, then Porcupine
+	scripts/chaos.sh $(or $(MIN),5)
+
+bench: ## Failover time and throughput at 3 and 5 nodes
+	scripts/bench.sh
+
+down: ## Remove this project's containers and their disks
+	docker compose -f deploy/compose.yaml --profile metrics down -v
+
+.PHONY: mutant-chaos
+mutant-chaos: ## Plant a stale-read bug in real servers and check that chaos finds it
+	scripts/mutant-chaos.sh

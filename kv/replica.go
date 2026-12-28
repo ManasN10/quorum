@@ -54,6 +54,9 @@ type Replica struct {
 	// OnApply, if set, sees every entry as it is applied.
 	OnApply func(Applied)
 
+	// Installed counts snapshots taken over from a leader.
+	Installed uint64
+
 	snapEvery uint64
 	applied   uint64
 	snapIndex uint64
@@ -102,6 +105,7 @@ func (r *Replica) Apply(out raft.Output) []Reply {
 		if err := r.SM.Restore(out.Snapshot.Data); err != nil {
 			panic(fmt.Sprintf("kv: snapshot from leader at %d: %v", out.Snapshot.Index, err))
 		}
+		r.Installed++
 		r.applied, r.snapIndex = out.Snapshot.Index, out.Snapshot.Index
 	}
 	for _, e := range out.Committed {
