@@ -19,8 +19,8 @@ Times are UTC. Estimate for all building: 1.5 to 2 hours, plus 4 to 8 hours of u
   - [x] Disk storage, gRPC, five containers with a proxy on every link
   - [x] Chaos runner with Porcupine; `make mutant-chaos` shows it can fail
 - [x] **M5 Snapshots**: on real disks and containers too; the chaos run installs them all the time
-- [ ] **M6 Measure**
+- [x] **M6 Measure**
   - [x] 100,000 seeds (3 minutes, estimated at hours)
   - [x] One hour of chaos (December 28, 00:15 to 01:18; `make chaos MIN=60` resumes it)
-  - [ ] Failover and throughput (`make bench`)
+  - [x] Failover and throughput (`make bench`)
 - [ ] **M7 Publish**: README, `make release-check`, owner's review, tag `v1.0.0`, public

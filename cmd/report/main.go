@@ -185,7 +185,7 @@ func fill(path string, blocks map[string]string, check bool) error {
 	}
 	text := string(raw)
 	for name, body := range blocks {
-		open, end := "<!-- "+name+" -->\n", "\n<!-- /"+name+" -->"
+		open, end := "<!-- "+name+" -->\n", "<!-- /"+name+" -->"
 		before, rest, ok := strings.Cut(text, open)
 		if !ok {
 			continue
@@ -194,7 +194,7 @@ func fill(path string, blocks map[string]string, check bool) error {
 		if !ok {
 			return fmt.Errorf("%s: %s is not closed", path, name)
 		}
-		text = before + open + body + end + after
+		text = before + open + body + "\n" + end + after
 	}
 	if text == string(raw) {
 		return nil

@@ -27,7 +27,7 @@ while IFS= read -r line; do
   IFS=$'\x1f' read -r name file from to <<< "$(sed 's/\\|/\x1e/g; s/|/\x1f/g; s/\x1e/|/g' <<< "$line")"
   copy="$work/$name"
   mkdir "$copy"
-  cp -r "$root"/{go.mod,go.sum,raft,kv,sim,chaos,cmd} "$copy"
+  cp -r "$root"/{go.mod,go.sum,raft,kv,proto,transport,sim,chaos,cmd} "$copy"
   FROM="$from" TO="$to" perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/ or die "text not found\n"' "$copy/$file"
   found=$(cd "$copy" && go run ./cmd/simrun -seeds "$seeds" -stop-on-failure -summary 2>"$work/err") || true
   IFS=$'\t' read -r verdict tried seed rule <<< "$found"
