@@ -1,0 +1,26 @@
+{
+  "version": "af39abb6d15b",
+  "first_seed": 1,
+  "seeds_done": 100000,
+  "seeds_wanted": 100000,
+  "failed": null,
+  "stats": {
+    "Steps": 320365669,
+    "Checks": 320365669,
+    "Elections": 534543,
+    "Crashes": 845686,
+    "Pauses": 349815,
+    "Commits": 4980209,
+    "Ops": 6320832,
+    "Unknown": 652982,
+    "Repeats": 4140091,
+    "SnapshotsInstalled": 160021,
+    "Conflicts": 144349,
+    "CheckerTimeouts": 0,
+    "LostSyncs": 225872,
+    "CaughtUpAfterHeal": 32441
+  },
+  "seconds": 189.99542423000003,
+  "cores": 4,
+  "updated": "2026-12-28T00:00:04Z"
+}
