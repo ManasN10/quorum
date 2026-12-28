@@ -74,7 +74,8 @@ func run(args []string) error {
 			fmt.Printf("%-7d %-14s %6d %10d %10d %10d\n", i+1, st.State, st.Term, st.Commit, st.Applied, st.SnapshotIndex)
 		}
 	default:
-		return errors.New(usage)
+		fmt.Fprintln(os.Stderr, usage)
+		os.Exit(2)
 	}
 	return nil
 }
