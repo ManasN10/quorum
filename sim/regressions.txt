@@ -1,1 +1,4 @@
 # Seeds that once failed, one per line. CI replays every one of them forever.
+4936 # shows the planted commit-rule bug; clean with the correct rule
+4965 # a late leader of an old term, wrongly blamed by the checker (incident 2)
+4994 # the same

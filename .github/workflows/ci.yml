@@ -19,3 +19,14 @@ jobs:
           go-version-file: go.mod
       - run: make setup
       - run: make verify
+  cluster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make demo
+      - run: make chaos MIN=1
+      - run: make mutant-commit

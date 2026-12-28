@@ -21,7 +21,7 @@ fmt:
 lint: tools
 	@bad=$$(gofmt -l .); if [ -n "$$bad" ]; then echo "needs gofmt: $$bad"; exit 1; fi
 	go vet ./...
-	staticcheck ./...
+	bin/staticcheck ./...
 
 test:
 	SIM_SEEDS=2000 go test -race ./...
@@ -47,7 +47,7 @@ generate: ## Go code from the .proto files (the result is in git)
 	go install github.com/bufbuild/buf/cmd/buf@v1.76.0
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
-	buf generate
+	bin/buf generate
 
 image: ## Container image with the server and Toxiproxy
 	scripts/image.sh
@@ -64,3 +64,16 @@ down: ## Remove this project's containers and their disks
 .PHONY: mutant-chaos
 mutant-chaos: ## Plant a stale-read bug in real servers and check that chaos finds it
 	scripts/mutant-chaos.sh
+
+.PHONY: demo report release-check clean-data
+demo: ## Start 5 nodes, write, kill the leader, keep writing
+	scripts/demo.sh
+
+report: ## Copy measured numbers from results/ into README.md and docs/RESULTS.md
+	go run ./cmd/report
+
+release-check: ## Fresh clone, full verify, demo, numbers against files, note, secrets scan
+	scripts/release-check.sh
+
+clean-data: ## List rebuilt data with sizes, then delete it; results stay
+	@if [ -d data ]; then du -sh data/* && rm -rf data; else echo "nothing to delete"; fi

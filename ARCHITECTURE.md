@@ -33,15 +33,17 @@ flowchart LR
 ```text
 quorum/
   proto/{raft,kv}.proto
-  raft/        # pure: no goroutines, sockets, clocks or maps in output order
-    node.go  election.go  replicate.go  snapshot.go  read.go  types.go
+  raft/        # pure: no goroutines, sockets, clocks or maps
+    node.go  election.go  replicate.go  commitrule.go  snapshot.go  read.go  log.go  types.go
   storage/     # disk log, hard state, snapshots
-  kv/          # statemachine.go  sessions.go  server.go  client.go
+  kv/          # statemachine.go  sessions.go  replica.go (all pure)  server.go  client.go  metrics.go
   transport/   # gRPC
-  sim/         # network.go  clock.go  disk.go  faults.go  invariants.go  sim_test.go
-  chaos/       # nemesis.go  history.go  check.go
-  cmd/{quorumd,quorumctl,simrun}/
-  deploy/compose.yaml
+  sim/         # engine.go (clock)  network.go  disk.go  faults.go  cluster.go  client.go  invariants.go  regressions.txt
+  chaos/       # cluster.go  nemesis.go  workload.go  history.go  check.go  run.go  bench.go
+  cmd/{quorumd,quorumctl,simrun,chaosrun,benchrun,report}/
+  deploy/      # compose.yaml  toxiproxy.json  Dockerfile  prometheus.yaml
+  scripts/     # what the Makefile calls
+  results/     # measured numbers, written only by scripts
 ```
 
 Every repo also has `README.md`, `SPEC.md`, `ARCHITECTURE.md`, `Makefile`, `.env.example`, `.github/workflows/ci.yml`, and `docs/` with `PLAN.md`, `DECISIONS.md`, `INCIDENTS.md` and `RESULTS.md`.
@@ -102,6 +104,8 @@ Durable: `current_term`, `voted_for`, `log[]`. In memory: `commit_index`, `last_
 | `QUORUM_PEERS` | Peer addresses | Set by Compose | Compose file |
 | `QUORUM_DATA` | Disk folder | Default `/data` | Compose file |
 | `QUORUM_ELECTION_MS` | Election timeout range | Default `300-600` | Compose file |
+| `QUORUM_NODES` | Use only the first servers of the peer list | Default 5 | Compose file |
+| `QUORUM_SNAPSHOT_EVERY` | Applied entries between snapshots | Default 10000 | Compose file |
 
 ## 8. Commands
 
@@ -114,7 +118,10 @@ Durable: `current_term`, `voted_for`, `log[]`. In memory: `commit_index`, `last_
 | `make sim SEED=...` | Replay one seed with a trace |
 | `make chaos MIN=60` | Fault injection on containers, then Porcupine |
 | `make mutant-commit` | Build with the broken commit rule and find it |
+| `make mutants` | Plant eleven bugs, one at a time, and find each in the simulator |
+| `make mutant-chaos` | Plant a stale-read bug in real servers and find it with chaos |
 | `make bench` | Failover and throughput |
+| `make report` | Copy numbers from `results/` into the README and `docs/RESULTS.md` |
 | `make release-check` | Fresh clone, full verify, README numbers against result files, AI assistance note, secrets scan |
 | `make clean-data` | List downloaded and rebuilt data with sizes, then delete it. Results and fixtures stay |
 

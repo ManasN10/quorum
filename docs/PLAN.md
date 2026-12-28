@@ -15,9 +15,14 @@ Times are UTC. Estimate for all building: 1.5 to 2 hours, plus 4 to 8 hours of u
   - [x] `make mutant-commit` finds the planted bug; `make mutants` finds eleven
 - [x] **M3 Key-value service**
   - [x] State machine, sessions, read-index reads, Porcupine on every simulated history
-- [ ] **M4 Real cluster**: gRPC, disk storage, containers, chaos, Porcupine
-- [ ] **M5 Snapshots**
-  - [x] Compaction, install and catch-up in the core and the simulator
-  - [ ] The same on real disks and containers
-- [ ] **M6 Measure**: 100,000 seeds, one hour of chaos, failover, throughput
-- [ ] **M7 Publish**: README, release check
+- [x] **M4 Real cluster** (December 27, 23:56, to December 28, 00:35)
+  - [x] Disk storage, gRPC, five containers with a proxy on every link
+  - [x] Chaos runner with Porcupine; `make mutant-chaos` shows it can fail
+- [x] **M5 Snapshots**: on real disks and containers too; the chaos run installs them all the time
+- [x] **M6 Measure**
+  - [x] 100,000 seeds (3 minutes, estimated at hours)
+  - [x] One hour of chaos (December 28, 00:15 to 01:18; `make chaos MIN=60` resumes it)
+  - [x] Failover and throughput (`make bench`)
+- [ ] **M7 Publish**
+  - [x] README, `make release-check` from a fresh clone
+  - [ ] Owner's review, then tag `v1.0.0` and make the repo public
