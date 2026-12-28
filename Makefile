@@ -64,3 +64,16 @@ down: ## Remove this project's containers and their disks
 .PHONY: mutant-chaos
 mutant-chaos: ## Plant a stale-read bug in real servers and check that chaos finds it
 	scripts/mutant-chaos.sh
+
+.PHONY: demo report release-check clean-data
+demo: ## Start 5 nodes, write, kill the leader, keep writing
+	scripts/demo.sh
+
+report: ## Copy measured numbers from results/ into README.md and docs/RESULTS.md
+	go run ./cmd/report
+
+release-check: ## Fresh clone, full verify, demo, numbers against files, note, secrets scan
+	scripts/release-check.sh
+
+clean-data: ## List rebuilt data with sizes, then delete it; results stay
+	@if [ -d data ]; then du -sh data/* && rm -rf data; else echo "nothing to delete"; fi
