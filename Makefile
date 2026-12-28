@@ -21,7 +21,7 @@ fmt:
 lint: tools
 	@bad=$$(gofmt -l .); if [ -n "$$bad" ]; then echo "needs gofmt: $$bad"; exit 1; fi
 	go vet ./...
-	staticcheck ./...
+	bin/staticcheck ./...
 
 test:
 	SIM_SEEDS=2000 go test -race ./...
@@ -47,7 +47,7 @@ generate: ## Go code from the .proto files (the result is in git)
 	go install github.com/bufbuild/buf/cmd/buf@v1.76.0
 	go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
 	go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
-	buf generate
+	bin/buf generate
 
 image: ## Container image with the server and Toxiproxy
 	scripts/image.sh

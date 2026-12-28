@@ -23,4 +23,6 @@ Times are UTC. Estimate for all building: 1.5 to 2 hours, plus 4 to 8 hours of u
   - [x] 100,000 seeds (3 minutes, estimated at hours)
   - [x] One hour of chaos (December 28, 00:15 to 01:18; `make chaos MIN=60` resumes it)
   - [x] Failover and throughput (`make bench`)
-- [ ] **M7 Publish**: README, `make release-check`, owner's review, tag `v1.0.0`, public
+- [ ] **M7 Publish**
+  - [x] README, `make release-check` from a fresh clone
+  - [ ] Owner's review, then tag `v1.0.0` and make the repo public

@@ -4,4 +4,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ls raft/*.go kv/*.go storage/*.go transport/*.go proto/*.proto cmd/quorumd/*.go deploy/{compose.yaml,Dockerfile,toxiproxy.json} go.mod |
-  grep -v _test | xargs cat | sha256sum | cut -c1-12
+  grep -v _test | xargs cat | shasum -a 256 | cut -c1-12
