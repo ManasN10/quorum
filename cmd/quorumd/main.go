@@ -131,7 +131,7 @@ func run() error {
 		return err
 	}
 	g := grpc.NewServer()
-	raftpb.RegisterRaftServer(g, &transport.Server{Self: cfg.id, Handle: srv.HandleRaft})
+	raftpb.RegisterRaftServer(g, &transport.Server{Self: cfg.id, Peers: ids, Handle: srv.HandleRaft})
 	kvpb.RegisterKVServer(g, srv)
 	go func() { _ = g.Serve(lis) }()
 	defer g.Stop()

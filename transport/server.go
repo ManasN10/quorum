@@ -3,6 +3,7 @@ package transport
 import (
 	"context"
 	"io"
+	"slices"
 
 	pb "github.com/ManasN10/quorum/proto/raftpb"
 	"github.com/ManasN10/quorum/raft"
@@ -20,12 +21,16 @@ type Handler func(context.Context, *raft.Message) (*raft.Message, error)
 type Server struct {
 	pb.UnimplementedRaftServer
 	Self   raft.NodeID
+	Peers  []raft.NodeID // who may send
 	Handle Handler
 }
 
 func (s *Server) ask(ctx context.Context, m *raft.Message) (*raft.Message, error) {
 	if m.To != s.Self {
 		return nil, status.Errorf(codes.InvalidArgument, "this is server %d, not %d", s.Self, m.To)
+	}
+	if !slices.Contains(s.Peers, m.From) {
+		return nil, status.Errorf(codes.PermissionDenied, "server %d is not in this cluster", m.From)
 	}
 	return s.Handle(ctx, m)
 }

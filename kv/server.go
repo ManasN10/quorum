@@ -46,7 +46,7 @@ type input struct {
 
 	cmd    *Command
 	reply  chan<- Reply
-	status chan<- raft.Status
+	status chan<- *pb.StatusResp
 }
 
 type waiter struct {
@@ -110,8 +110,6 @@ func (s *Server) handle(tick bool, batch []input) error {
 			s.token++
 			s.waiting[s.token] = waiter{in.reply, time.Now()}
 			outs = append(outs, done{out: rep.Submit(s.token, *in.cmd)})
-		case in.status != nil:
-			in.status <- rep.Raft.Status()
 		}
 	}
 	for _, d := range outs {
@@ -147,7 +145,15 @@ func (s *Server) handle(tick bool, batch []input) error {
 			return err
 		}
 	}
-	s.cfg.Metrics.state(rep.Raft.Status(), rep.Applied())
+	st := rep.Raft.Status()
+	s.cfg.Metrics.state(st, rep.Applied())
+	for _, in := range batch {
+		if in.status != nil {
+			in.status <- &pb.StatusResp{Id: uint64(st.ID), State: st.State.String(), Term: st.Term, Leader: uint64(st.Leader),
+				Commit: st.Commit, Applied: rep.Applied(), LastIndex: st.LastIndex, SnapshotIndex: st.SnapIndex,
+				SnapshotsInstalled: rep.Installed}
+		}
+	}
 	return nil
 }
 
@@ -230,14 +236,9 @@ func (s *Server) CompareAndSwap(ctx context.Context, r *pb.CasReq) (*pb.CasResp,
 
 // Status describes the server. Any server answers this one.
 func (s *Server) Status(ctx context.Context, _ *pb.StatusReq) (*pb.StatusResp, error) {
-	c := make(chan raft.Status, 1)
+	c := make(chan *pb.StatusResp, 1)
 	if err := s.put(ctx, input{status: c}); err != nil {
 		return nil, err
 	}
-	st, err := wait(ctx, s, c)
-	if err != nil {
-		return nil, err
-	}
-	return &pb.StatusResp{Id: uint64(st.ID), State: st.State.String(), Term: st.Term, Leader: uint64(st.Leader),
-		Commit: st.Commit, Applied: st.Commit, LastIndex: st.LastIndex, SnapshotIndex: st.SnapIndex}, nil
+	return wait(ctx, s, c)
 }

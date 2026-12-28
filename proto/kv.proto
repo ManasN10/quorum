@@ -70,4 +70,5 @@ message StatusResp {
   uint64 applied = 6;
   uint64 last_index = 7;
   uint64 snapshot_index = 8;
+  uint64 snapshots_installed = 9; // from a leader, since this process started
 }
