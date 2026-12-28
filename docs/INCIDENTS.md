@@ -25,3 +25,11 @@ Real failures found while building, and the test that now catches each one.
 **Fix.** A confirmation is checked only while the disk has not moved on to a newer term. The order that others can observe is unchanged, so this is safe.
 
 **Caught by.** `make mutants`; the first sighting was seed 2617 of a planted-bug build.
+
+## 4. A crash could keep a snapshot and forget its term
+
+**What happened.** When a leader's snapshot arrived with a new term, the term waited in the log's write buffer while the snapshot file was already renamed into place. A crash between the two left a server with a snapshot from term 4 that thought it was in term 2.
+
+**Fix.** Storage syncs whatever is waiting before it touches the snapshot.
+
+**Caught by.** `TestCrashBetweenAnyTwoWrites`, which stops before every change to the disk and allows only the states that the simulator's disk allows.

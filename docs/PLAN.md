@@ -8,7 +8,7 @@ Times are UTC. Estimate for all building: 1.5 to 2 hours, plus 4 to 8 hours of u
 - [x] **M0 Simulator** (started December 27, 2026, 23:40)
   - [x] Fake clock, network with loss, duplicates, long delays and one-way cuts
   - [x] Trace hash; the same seed gives byte-identical traces
-- [x] **M1 Election** (done December 28, 00:20, in one branch with M2, M3 and the core of M5)
+- [x] **M1 Election** (done December 27, 23:56, in one branch with M2, M3 and the core of M5)
   - [x] Terms, votes, pre-vote, random timeouts, persistence, stepping down without a majority
 - [x] **M2 Replication**
   - [x] Log matching, commit rule, fast conflict search; 10,000 seeds clean
